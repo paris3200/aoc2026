@@ -8,13 +8,13 @@
         "solved": true,
         "result": "225441216",
         "attempts": [],
-        "time": 1.002997
+        "time": 1.0346
       },
       "part2": {
-        "solved": false,
-        "result": null,
+        "solved": true,
+        "result": "62025920",
         "attempts": [],
-        "time": null
+        "time": 0.51047
       }
     },
     {
