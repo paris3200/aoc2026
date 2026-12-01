@@ -2,40 +2,39 @@ import run from "aocrunner";
 
 const TESTS_ONLY = false;
 
-const parseInput = (rawInput: string) => {
-  const containerIds = rawInput
+const parseInput = (rawInput: string) =>
+  rawInput
     .split("\n")
-    .filter((line) => line.trim().length > 0);
-  const counts = new Map<string, number>();
+    // Drop blank lines, or the trailing newline becomes a fake ID 0.
+    .filter((line) => line.trim().length > 0)
+    .map(Number);
 
-  for (const id of containerIds) {
-    counts.set(id, (counts.get(id) ?? 0) + 1);
+const countOccurrences = (ids: number[]) => {
+  const countById = new Map<number, number>();
+
+  for (const id of ids) {
+    countById.set(id, (countById.get(id) ?? 0) + 1);
   }
-  return counts;
+  return countById;
 };
 
+/** Returns every ID ordered from most to least common. Ties keep input order. */
+const idsByFrequency = (ids: number[]) =>
+  Array.from(countOccurrences(ids).entries())
+    .sort(([, countA], [, countB]) => countB - countA)
+    .map(([id]) => id);
+
+const multiply = (numbers: number[]) =>
+  numbers.reduce((product, n) => product * n, 1);
+
 const part1 = (rawInput: string) => {
-  const counts = parseInput(rawInput);
-
-  const mostCommon = Array.from(counts.entries())
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 3);
-
-  const product = mostCommon.reduce((acc, [key]) => acc * Number(key), 1);
-
-  return product.toString();
+  const mostCommonFirst = idsByFrequency(parseInput(rawInput));
+  return multiply(mostCommonFirst.slice(0, 3)).toString();
 };
 
 const part2 = (rawInput: string) => {
-  const counts = parseInput(rawInput);
-
-  const leastCommon = Array.from(counts.entries())
-    .sort((a, b) => a[1] - b[1])
-    .slice(0, 3);
-
-  const product = leastCommon.reduce((acc, [key]) => acc * Number(key), 1);
-
-  return product.toString();
+  const mostCommonFirst = idsByFrequency(parseInput(rawInput));
+  return multiply(mostCommonFirst.slice(-3)).toString();
 };
 
 run({
