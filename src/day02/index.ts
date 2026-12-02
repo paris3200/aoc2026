@@ -1,7 +1,7 @@
 import run from "aocrunner";
 
-const DEBUG = true;
-const TESTS_ONLY = true;
+const DEBUG = false;
+const TESTS_ONLY = false;
 
 const log = (...args: unknown[]) => {
   if (DEBUG) console.log(...args);
@@ -9,15 +9,61 @@ const log = (...args: unknown[]) => {
 
 const parseInput = (rawInput: string) =>
   rawInput
-// .split("\n")
-// // Drop blank lines, or the trailing newline becomes a fake ID 0.
-// .filter((line) => line.trim().length > 0)
-//
+const countChar = (str: string, targetChar: string): number => {
+  let count = 0;
+  for (const char of str) {
+    if (char === targetChar) count++;
+  }
+  return count;
+};
+
+const distance = (currentPointIndex: number, nextPoint: string): number => {
+  const waypoint_indexs: Record<string, number> = {
+    r: 1,
+    o: 2,
+    y: 3,
+    g: 4,
+    b: 5,
+    v: 6
+  } as const;
+
+  let distance = waypoint_indexs[nextPoint] - currentPointIndex
+  if (distance < 0) {
+    distance += 6;
+  }
+  if (distance == 0) {
+    distance = 6;
+  }
+  return distance
+}
+
+const furtherestPoint = (currentPoint: string, pointsRemaining): string => {
+  const waypoint_indexs: Record<string, number> = {
+    r: 1,
+    o: 2,
+    y: 3,
+    g: 4,
+    b: 5,
+    v: 6
+  } as const;
+
+  let currentDistance = 0
+  let nextPoint = ""
+  for (const point of pointsRemaining) {
+    // log("furtherestPoint: Point", point)
+    let distanceDelta = distance(waypoint_indexs[currentPoint], point)
+    if (distanceDelta > currentDistance) {
+      currentDistance = distanceDelta
+      nextPoint = point
+    }
+  }
+  log("Current Point: ", currentPoint, "Next Point: ", nextPoint)
+  return nextPoint
+}
+
 const part1 = (rawInput: string) => {
   const program = parseInput(rawInput);
   let total_distance_traveled = 0
-
-  log(program)
   const waypoint_indexs: Record<string, number> = {
     r: 1,
     o: 2,
@@ -29,22 +75,10 @@ const part1 = (rawInput: string) => {
 
   let current_position_index = 1
   for (const waypoint of program) {
-    log("Processing waypoint...", waypoint)
-
     const next_waypoint_index = waypoint_indexs[waypoint]
-    log("Going to: ", next_waypoint_index)
-
-    let distance = next_waypoint_index - current_position_index
-    if (distance < 0) {
-      distance += 6;
-    }
-    if (distance == 0) {
-      distance = 6;
-    }
-    total_distance_traveled += distance
+    let waypoint_distance = distance(current_position_index, waypoint)
+    total_distance_traveled += waypoint_distance
     current_position_index = next_waypoint_index
-
-    log("Distance: ", distance)
   }
 
   return total_distance_traveled.toString();
@@ -52,8 +86,46 @@ const part1 = (rawInput: string) => {
 
 const part2 = (rawInput: string) => {
   const input = parseInput(rawInput);
+  let program = ""
+  const waypoints = ["r", "o", "y", "g", "b", "v"]
+  let waypoint_counts: Record<string, number> = {
+    r: 0,
+    o: 0,
+    y: 0,
+    g: 0,
+    b: 0,
+    v: 0
+  };
 
-  return;
+  for (const waypoint of waypoints) {
+    const count = countChar(input, waypoint)
+    waypoint_counts[waypoint] = count
+  }
+
+  let current_position = "r"
+  let next_point = ""
+
+  for (const waypoint of waypoints) {
+    let remainingPoints = []
+    for (const point of waypoints) {
+      if (waypoint_counts[point] > 0) {
+        remainingPoints.push(point)
+      }
+    }
+    // log("Remaining Points", remainingPoints)
+    if (remainingPoints.length != 0) {
+      next_point = furtherestPoint(current_position, remainingPoints)
+      // log("Next Point", next_point)
+      program += next_point.repeat(waypoint_counts[next_point])
+      waypoint_counts[next_point] = 0;
+      current_position = next_point
+    }
+  }
+
+
+  log("Input: ", input)
+  log("Program: ", program)
+  return part1(program);
 };
 
 run({
@@ -80,10 +152,18 @@ run({
   },
   part2: {
     tests: [
-      // {
-      //   input: ``,
-      //   expected: "",
-      // },
+      {
+        input: 'rybryb',
+        expected: "32",
+      },
+      {
+        input: 'groovyyoyo',
+        expected: "55",
+      },
+      {
+        input: 'roygbvroygbvroygbv',
+        expected: "103",
+      },
     ],
     solution: part2,
   },
