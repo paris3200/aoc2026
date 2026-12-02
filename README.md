@@ -12,7 +12,7 @@
 <!--SOLUTIONS-->
 
 [![Day](https://badgen.net/badge/01/%E2%98%85%E2%98%85/green)](src/day01)
-![Day](https://badgen.net/badge/02/%E2%98%86%E2%98%86/gray)
+[![Day](https://badgen.net/badge/02/%E2%98%85%E2%98%86/yellow)](src/day02)
 ![Day](https://badgen.net/badge/03/%E2%98%86%E2%98%86/gray)
 ![Day](https://badgen.net/badge/04/%E2%98%86%E2%98%86/gray)
 ![Day](https://badgen.net/badge/05/%E2%98%86%E2%98%86/gray)
@@ -69,16 +69,16 @@ pnpm start 1
 
 ```
 Day 01
-Time part 1: 0.9ms
-Time part 2: 0.466ms
-Both parts: 1.365ms
+Time part 1: 1.315ms
+Time part 2: 0.938ms
+Both parts: 2.253ms
 ```
 
 ```
 Day 02
-Time part 1: -
+Time part 1: 0.16ms
 Time part 2: -
-Both parts: -
+Both parts: 0.16ms
 ```
 
 ```
@@ -243,8 +243,8 @@ Both parts: -
 ```
 
 ```
-Total stars: 2/50
-Total time: 1.365ms
+Total stars: 3/50
+Total time: 2.413ms
 ```
 
 <!--/RESULTS-->
