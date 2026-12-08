@@ -86,15 +86,20 @@ const solvePoint = (
   }
 
   const unsolvedNames: string[] = [locationName];
-  let x = 0;
-  while (
-    (unsolvedNames.length > 0 && x !== 100) ||
-    !solvedPoints.has(locationName)
-  ) {
+  while (unsolvedNames.length > 0 || !solvedPoints.has(locationName)) {
     const solving = unsolvedNames.shift();
     const definitions = instructions.get(solving);
     for (const instruction of definitions) {
       switch (instruction.operation) {
+        case "at": {
+          const point = {
+            x: instruction.location.x,
+            y: instruction.location.y,
+          };
+          solvedPoints.set(solving, point);
+          break;
+        }
+
         case "from":
           if (!solvedPoints.has(instruction.origin))
             unsolvedNames.push(instruction.origin);
@@ -120,57 +125,27 @@ const solvePoint = (
           ) {
             const pointA = solvedPoints.get(instruction.nameA);
             const pointB = solvedPoints.get(instruction.nameB);
-            // const deltaX = Math.abs(pointB.x - pointA.x) / 2;
-            // const deltaY = Math.abs(pointB.y - pointA.y) / 2;
-            const deltaX =
-              (Math.max(pointB.x, pointA.x) - Math.min(pointB.x, pointA.x)) / 2;
-            const deltaY =
-              (Math.max(pointB.y, pointA.y) - Math.min(pointB.y, pointA.y)) / 2;
             const solvedPoint = {
-              x: Math.min(pointA.x, pointB.x) + deltaX,
-              y: Math.min(pointA.y, pointB.y) + deltaY,
+              x: (pointB.x - pointA.x) / 2 + pointA.x,
+              y: (pointB.y - pointA.y) / 2 + pointA.y,
             };
             solvedPoints.set(solving, solvedPoint);
           }
-          // log("Between: ", instruction);
-          // log("Solved: ", solvedPoints);
-          // log("unsolvedNames: ", unsolvedNames);
           break;
       }
     }
     if (!solvedPoints.has(solving)) {
       unsolvedNames.push(solving);
     }
-    x++;
   }
-  // log("Instruction: ", instructions.get(locationName));
-  // log("Solved: ", solvedPoints);
-  // log("unsolvedNames: ", unsolvedNames);
-  // log(`Solution Found for ${locationName}`);
   const solution = solvedPoints.get(locationName);
   return solution;
 };
 
 const part1 = (rawInput: string) => {
   const instructions = parseInput(rawInput);
-  const toSolve = [];
   const solvedPoints = new Map<string, Point>();
-  const unsolvedNames: string[] = [];
-
-  // Add all "at" to the known points
-  for (const [locationName, definitions] of instructions) {
-    for (const instruction of definitions) {
-      if (instruction.operation === "at") {
-        const point = { x: instruction.location.x, y: instruction.location.y };
-        solvedPoints.set(locationName, point);
-      } else {
-        unsolvedNames.push(locationName);
-      }
-    }
-  }
-
   const solved = solvePoint("SHOVEL", solvedPoints, instructions);
-
   return `${solved.x},${solved.y}`;
 };
 
@@ -179,18 +154,6 @@ const part2 = (rawInput: string) => {
   const toSolve = [];
   const solvedPoints = new Map<string, Point>();
   const unsolvedNames: string[] = [];
-
-  // Add all "at" to the known points
-  for (const [locationName, definitions] of instructions) {
-    for (const instruction of definitions) {
-      if (instruction.operation === "at") {
-        const point = { x: instruction.location.x, y: instruction.location.y };
-        solvedPoints.set(locationName, point);
-      } else {
-        unsolvedNames.push(locationName);
-      }
-    }
-  }
 
   // const solution = solvePoint("X", solvedPoints, instructions);
   //
