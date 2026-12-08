@@ -82,7 +82,7 @@
         "solved": true,
         "result": "1492",
         "attempts": [],
-        "time": 7.946117
+        "time": 10.778776
       },
       "part2": {
         "solved": true,
@@ -90,15 +90,15 @@
         "attempts": [
           "24,35"
         ],
-        "time": 3.979383
+        "time": 3.969722
       }
     },
     {
       "part1": {
-        "solved": false,
-        "result": null,
+        "solved": true,
+        "result": "10599,11485",
         "attempts": [],
-        "time": null
+        "time": 40.392041
       },
       "part2": {
         "solved": false,
