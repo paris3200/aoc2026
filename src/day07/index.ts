@@ -79,63 +79,58 @@ const solvePoint = (
   locationName: string,
   solvedPoints: Map<string, Point>,
   instructions: Map<string, Instruction[]>,
-): Point => {
-  if (solvedPoints.has(locationName)) {
-    const solution = solvedPoints.get(locationName);
-    return { x: solution.x, y: solution.y };
-  }
+): Point | undefined => {
+  const known = solvedPoints.get(locationName);
+  if (known !== undefined) return known;
 
-  const unsolvedNames: string[] = [locationName];
-  while (unsolvedNames.length > 0 || !solvedPoints.has(locationName)) {
-    const solving = unsolvedNames.shift();
-    const definitions = instructions.get(solving);
-    for (const instruction of definitions) {
-      switch (instruction.operation) {
-        case "at": {
-          const point = {
-            x: instruction.location.x,
-            y: instruction.location.y,
-          };
-          solvedPoints.set(solving, point);
-          break;
-        }
+  const definitions = instructions.get(locationName);
+  if (definitions === undefined) return undefined;
 
-        case "from":
-          if (!solvedPoints.has(instruction.origin))
-            unsolvedNames.push(instruction.origin);
-          if (solvedPoints.has(instruction.origin)) {
-            const origin = solvedPoints.get(instruction.origin);
-            solvedPoints.set(solving, {
-              x: origin.x + instruction.deltaX,
-              y: origin.y + instruction.deltaY,
-            } as Point);
-
-            // log("From: ", instruction);
-          }
-          break;
-
-        case "between":
-          if (!solvedPoints.has(instruction.nameA))
-            unsolvedNames.push(instruction.nameA);
-          if (!solvedPoints.has(instruction.nameB))
-            unsolvedNames.push(instruction.nameB);
-          if (
-            solvedPoints.has(instruction.nameA) &&
-            solvedPoints.has(instruction.nameB)
-          ) {
-            const pointA = solvedPoints.get(instruction.nameA);
-            const pointB = solvedPoints.get(instruction.nameB);
-            const solvedPoint = {
-              x: (pointB.x - pointA.x) / 2 + pointA.x,
-              y: (pointB.y - pointA.y) / 2 + pointA.y,
-            };
-            solvedPoints.set(solving, solvedPoint);
-          }
-          break;
+  for (const instruction of definitions) {
+    switch (instruction.operation) {
+      case "at": {
+        const point = {
+          x: instruction.location.x,
+          y: instruction.location.y,
+        };
+        solvedPoints.set(locationName, point);
+        break;
       }
-    }
-    if (!solvedPoints.has(solving)) {
-      unsolvedNames.push(solving);
+
+      case "from": {
+        const solved = solvePoint(
+          instruction.origin,
+          solvedPoints,
+          instructions,
+        );
+        if (solved === undefined) break;
+        solvedPoints.set(locationName, {
+          x: solved.x + instruction.deltaX,
+          y: solved.y + instruction.deltaY,
+        });
+        break;
+      }
+
+      case "between": {
+        const pointA = solvePoint(
+          instruction.nameA,
+          solvedPoints,
+          instructions,
+        );
+        const pointB = solvePoint(
+          instruction.nameB,
+          solvedPoints,
+          instructions,
+        );
+        if (pointA === undefined) break;
+        if (pointB === undefined) break;
+        const solvedPoint = {
+          x: (pointB.x - pointA.x) / 2 + pointA.x,
+          y: (pointB.y - pointA.y) / 2 + pointA.y,
+        };
+        solvedPoints.set(locationName, solvedPoint);
+        break;
+      }
     }
   }
   const solution = solvedPoints.get(locationName);
@@ -146,14 +141,14 @@ const part1 = (rawInput: string) => {
   const instructions = parseInput(rawInput);
   const solvedPoints = new Map<string, Point>();
   const solved = solvePoint("SHOVEL", solvedPoints, instructions);
-  return `${solved.x},${solved.y}`;
+  if (solved !== undefined) {
+    return `${solved.x},${solved.y}`;
+  }
 };
 
 const part2 = (rawInput: string) => {
   const instructions = parseInput(rawInput);
-  const toSolve = [];
   const solvedPoints = new Map<string, Point>();
-  const unsolvedNames: string[] = [];
 
   // const solution = solvePoint("X", solvedPoints, instructions);
   //
