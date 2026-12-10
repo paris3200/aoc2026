@@ -36,6 +36,20 @@
 export type Point = { x: number; y: number };
 
 /**
+ * A string key for a point, for use in a Set or Map. Objects compare by
+ * reference, so a Set<Point> can't tell that two { x: 1, y: 2 } are the same
+ * cell; equal points always give equal keys.
+ *
+ * @example
+ *   const seen = new Set<string>();
+ *   seen.add(pointKey({ x: 1, y: 2 }));
+ *   seen.has(pointKey({ x: 1, y: 2 })); // true
+ */
+export const pointKey = (point: Point): string => {
+  return `${point.x},${point.y}`;
+};
+
+/**
  * One step up, right, down, left, as offsets to add to a Point.
  * Pass to neighbors() for the four cells that share an edge.
  */
